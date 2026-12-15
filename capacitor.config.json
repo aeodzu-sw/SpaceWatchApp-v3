@@ -1,5 +1,8 @@
 {
-  "appId": "com.cpointos.spacewatch",
+  "appId": "com.cpointos.spacewatch.v3",
+  "webDir": "www",
   "appName": "Space Watch",
-  "webDir": "www"
+  "server": {
+    "androidScheme": "https"
+  }
 }
