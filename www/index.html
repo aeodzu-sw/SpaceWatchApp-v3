@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Space Watch CPOINTOS</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; height:100dvh; background:#000; overflow:hidden; }
+  #stage { position:fixed; inset:0; background:#000; }
+  #dot { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:#555; box-shadow:0 0 60px 20px rgba(85,85,85,0.35); width:0px; height:0px; }
+  #orb { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:#555; box-shadow:0 0 10px 2px rgba(85,85,85,0.6); width:0px; height:0px; z-index:10; }
+  #hit { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:60vmin; height:60vmin; border-radius:50%; z-index:15; background:transparent; }
+  #panel { position:fixed; left:50%; bottom:0; transform:translateX(-50%); display:none; gap:4px; z-index:20; align-items:flex-end; padding-bottom:8px; width:75%; justify-content:space-between; }
+  #panel.show { display:flex; }
+  .col { width:30px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; }
+  .col .val { color:#888; font-family:monospace; font-size:16px; }
+  .sliderWrap { width:30px; height:54vh; height:54dvh; display:flex; align-items:center; justify-content:center; overflow:visible; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:54vh; width:54dvh; height:40px; background:transparent; transform:rotate(-90deg); transform-origin:center; }
+  input[type=range]::-webkit-slider-runnable-track { height:1px; background:#888; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:#555; margin-top:-5px; }
+  input[type=range]::-moz-range-track { height:1px; background:#555; }
+  input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:#333; border:0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="dot"></div><div id="orb"></div><div id="hit"></div></div>
+<div id="panel">
+  <div class="col"><span class="val" id="v1">30</span><div class="sliderWrap"><input id="s1" type="range" min="1" max="30" value="30" step="1"></div></div>
+  <div class="col"><span class="val" id="v2">0</span><div class="sliderWrap"><input id="s2" type="range" min="0" max="30" value="0" step="1"></div></div>
+  <div class="col"><span class="val" id="v3">30</span><div class="sliderWrap"><input id="s3" type="range" min="1" max="30" value="30" step="1"></div></div>
+  <div class="col"><span class="val" id="v4">0</span><div class="sliderWrap"><input id="s4" type="range" min="0" max="30" value="0" step="1"></div></div>
+  <div class="col"><span class="val" id="v5">60</span><div class="sliderWrap"><input id="s5" type="range" min="0" max="60" value="60" step="1"></div></div>
+  <div class="col"><span class="val" id="v6">50</span><div class="sliderWrap"><input id="s6" type="range" min="0" max="100" value="50" step="1"></div></div>
+  <div class="col"><span class="val" id="v7">50</span><div class="sliderWrap"><input id="s7" type="range" min="0" max="100" value="50" step="1"></div></div>
+</div>
+<script>
+  const dot = document.getElementById('dot');
+  const orb = document.getElementById('orb');
+  const hit = document.getElementById('hit');
+  const panel = document.getElementById('panel');
+  const s1 = document.getElementById('s1');
+  const s2 = document.getElementById('s2');
+  const s3 = document.getElementById('s3');
+  const s4 = document.getElementById('s4');
+  const s5 = document.getElementById('s5');
+  const s6 = document.getElementById('s6');
+  const s7 = document.getElementById('s7');
+  const v1 = document.getElementById('v1');
+  const v2 = document.getElementById('v2');
+  const v3 = document.getElementById('v3');
+  const v4 = document.getElementById('v4');
+  const v5 = document.getElementById('v5');
+  const v6 = document.getElementById('v6');
+  const v7 = document.getElementById('v7');
+  let cycleStart = performance.now();
+  function bind(s, v) { s.addEventListener('input', () => { v.textContent = s.value; }); }
+  bind(s1, v1); bind(s2, v2); bind(s3, v3); bind(s4, v4); bind(s5, v5); bind(s6, v6); bind(s7, v7);
+  function frame(now) {
+    const d1 = parseFloat(s1.value);
+    const d2 = parseFloat(s2.value);
+    const d3 = parseFloat(s3.value);
+    const d4 = parseFloat(s4.value);
+    const total = d1 + d2 + d3 + d4;
+    let t = 0;
+    if (total > 0) t = ((now - cycleStart) / 1000) % total;
+    let phase = 0;
+    if (t < d1) { phase = d1 > 0 ? t / d1 : 1; }
+    else if (t < d1 + d2) { phase = 1; }
+    else if (t < d1 + d2 + d3) { const tt = t - d1 - d2; phase = d3 > 0 ? 1 - (tt / d3) : 0; }
+    else { phase = 0; }
+    const minSide = Math.min(window.innerWidth, window.innerHeight);
+    const maxSize = 0.80 * minSide;
+    const size = phase * maxSize;
+    dot.style.width = size + 'px';
+    dot.style.height = size + 'px';
+    dot.style.opacity = 1;
+    const b1 = parseFloat(s6.value) / 100;
+    const g1 = Math.round(b1 * 255);
+    dot.style.background = 'rgb(' + g1 + ',' + g1 + ',' + g1 + ')';
+    dot.style.boxShadow = '0 0 60px 20px rgba(' + g1 + ',' + g1 + ',' + g1 + ',' + (b1 * 0.6) + ')';
+    const b2 = parseFloat(s7.value) / 100;
+    const g2 = Math.round(b2 * 255);
+    orb.style.background = 'rgb(' + g2 + ',' + g2 + ',' + g2 + ')';
+    orb.style.boxShadow = '0 0 10px 2px rgba(' + g2 + ',' + g2 + ',' + g2 + ',' + (b2 * 0.6) + ')';
+    const speed = parseFloat(s5.value);
+    if (speed === 0) { orb.style.display = 'none'; }
+    else {
+      orb.style.display = 'block';
+      const orbSize = 0.07 * maxSize;
+      const orbitR = 1.10 * (maxSize / 2);
+      const angle = ((now / 1000) / speed) * Math.PI * 2;
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      orb.style.width = orbSize + 'px';
+      orb.style.height = orbSize + 'px';
+      orb.style.left = (cx + Math.cos(angle) * orbitR) + 'px';
+      orb.style.top = (cy + Math.sin(angle) * orbitR) + 'px';
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  hit.addEventListener('click', (e) => { e.stopPropagation(); panel.classList.toggle('show'); });
+  panel.addEventListener('click', (e) => { e.stopPropagation(); });
+</script>
+</body>
+</html>

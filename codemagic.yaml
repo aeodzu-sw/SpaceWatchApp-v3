@@ -1,0 +1,52 @@
+workflows:
+  ios13-unsigned:
+    name: Space Watch iOS 13
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: 24
+      xcode: 16.2
+      cocoapods: default
+    scripts:
+      - name: Install deps
+        script: |
+          npm install
+          npx cap sync ios
+          cd ios/App && pod install && cd ../..
+      - name: Build unsigned IPA for AltStore - iOS 13
+        script: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -destination "generic/platform=iOS" -archivePath $CM_BUILD_DIR/App.xcarchive archive CODE_SIGNING_ALLOWED=NO
+          mkdir -p $CM_BUILD_DIR/Payload
+          cp -r $CM_BUILD_DIR/App.xcarchive/Products/Applications/App.app $CM_BUILD_DIR/Payload/
+          cd $CM_BUILD_DIR && zip -r SpaceWatch-iOS13.ipa Payload
+    artifacts:
+      - SpaceWatch-iOS13.ipa
+
+  ios16-unsigned:
+    name: Space Watch iOS 16
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: 24
+      xcode: 16.2
+      cocoapods: default
+    scripts:
+      - name: Install deps + set deployment target to 16.0
+        script: |
+          npm install
+          npx cap sync ios
+          # Переопределяем target на 16.0 для этого билда
+          sed -i '' "s/platform :ios, '13.0'/platform :ios, '16.0'/" ios/App/Podfile
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 13.0/IPHONEOS_DEPLOYMENT_TARGET = 16.0/g" ios/App/App.xcodeproj/project.pbxproj
+          grep -n "IPHONEOS_DEPLOYMENT_TARGET" ios/App/App.xcodeproj/project.pbxproj
+          cd ios/App && pod install && cd ../..
+      - name: Build unsigned IPA for AltStore - iOS 16
+        script: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -destination "generic/platform=iOS" -archivePath $CM_BUILD_DIR/App.xcarchive archive CODE_SIGNING_ALLOWED=NO
+          mkdir -p $CM_BUILD_DIR/Payload
+          cp -r $CM_BUILD_DIR/App.xcarchive/Products/Applications/App.app $CM_BUILD_DIR/Payload/
+          cd $CM_BUILD_DIR && zip -r SpaceWatch-iOS16.ipa Payload
+    artifacts:
+      - SpaceWatch-iOS16.ipa
