@@ -12,7 +12,7 @@
   #stage { position:fixed; inset:0; background:#000; }
   #dot { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:#555; box-shadow:0 0 60px 20px rgba(85,85,85,0.35); width:0px; height:0px; }
   #orb { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:#555; box-shadow:0 0 10px 2px rgba(85,85,85,0.6); width:0px; height:0px; z-index:10; }
-  #hit { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:60vmin; height:60vmin; border-radius:50%; z-index:15; background:transparent; }
+  #hit { position:absolute; inset:0; width:100%; height:100%; z-index:15; background:transparent; }
   #panel { position:fixed; left:50%; bottom:0; transform:translateX(-50%); display:none; gap:4px; z-index:20; align-items:flex-end; padding-bottom:8px; width:75%; justify-content:space-between; }
   #panel.show { display:flex; }
   .col { width:30px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; }
@@ -33,8 +33,8 @@
   <div class="col"><span class="val" id="v3">30</span><div class="sliderWrap"><input id="s3" type="range" min="1" max="30" value="30" step="1"></div></div>
   <div class="col"><span class="val" id="v4">0</span><div class="sliderWrap"><input id="s4" type="range" min="0" max="30" value="0" step="1"></div></div>
   <div class="col"><span class="val" id="v5">60</span><div class="sliderWrap"><input id="s5" type="range" min="0" max="60" value="60" step="1"></div></div>
-  <div class="col"><span class="val" id="v6">50</span><div class="sliderWrap"><input id="s6" type="range" min="0" max="100" value="50" step="1"></div></div>
-  <div class="col"><span class="val" id="v7">50</span><div class="sliderWrap"><input id="s7" type="range" min="0" max="100" value="50" step="1"></div></div>
+  <div class="col"><span class="val" id="v6">30</span><div class="sliderWrap"><input id="s6" type="range" min="0" max="100" value="30" step="1"></div></div>
+  <div class="col"><span class="val" id="v7">30</span><div class="sliderWrap"><input id="s7" type="range" min="0" max="100" value="30" step="1"></div></div>
 </div>
 <script>
   const dot = document.getElementById('dot');
@@ -104,6 +104,7 @@
   requestAnimationFrame(frame);
   hit.addEventListener('click', (e) => { e.stopPropagation(); panel.classList.toggle('show'); });
   panel.addEventListener('click', (e) => { e.stopPropagation(); });
+  document.addEventListener('click', () => { panel.classList.remove('show'); });
 </script>
 </body>
 </html>
